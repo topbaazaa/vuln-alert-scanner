@@ -12,6 +12,9 @@ vuln-scanner.exe
 *.pem
 *.key
 
+# Generated local scan reports (may contain internal repo names & file paths)
+/report/
+
 # Test & coverage artifacts
 coverage.out
 *.test
