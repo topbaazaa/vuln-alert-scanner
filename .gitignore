@@ -1,0 +1,23 @@
+# Compiled binaries
+vuln-scanner
+vuln-scanner.exe
+/bin/
+*.exe
+*.out
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test & coverage artifacts
+coverage.out
+*.test
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

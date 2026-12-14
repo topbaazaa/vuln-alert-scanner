@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vuln-scanner-poc
+  namespace: security
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: vuln-scanner
+          image: registry.internal.company.com/security/vuln-alert-scanner:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TARGET_REPO_DIR
+              value: "/workspace/order-service"
+            - name: TARGET_REPO_NAME
+              value: "order-service"
+            - name: INTERNAL_PKG_PREFIXES
+              value: "@mycompany/,@internal/"
+            - name: ALLOWED_ECOSYSTEMS
+              value: "npm"
+            - name: ONLY_USED_IN_CODE
+              value: "true"
+            - name: EPSS_THRESHOLD
+              value: "0.50"
+            - name: OSV_CONCURRENCY
+              value: "5"
+            - name: HTTP_TIMEOUT_SECONDS
+              value: "30"
+          envFrom:
+            - secretRef:
+                name: vuln-scanner-secret
+          volumeMounts:
+            - name: repo-source
+              mountPath: /workspace/order-service
+              readOnly: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+      volumes:
+        - name: repo-source
+          persistentVolumeClaim:
+            claimName: order-service-repo-pvc
+            readOnly: true
